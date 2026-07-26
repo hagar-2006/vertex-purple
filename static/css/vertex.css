@@ -1,0 +1,92 @@
+/* ============================================================
+   VERTEX — design tokens
+   Concept: a vault at the apex. Money doesn't sit in a spreadsheet,
+   it sits behind a door. Deep black stone, one seam of amethyst light.
+   ============================================================ */
+:root{
+  --bg:            #0a0710;
+  --bg-2:          #0f0a1a;
+  --surface:       #150f22;
+  --surface-2:     #1c1430;
+  --surface-3:     #251c3d;
+  --line:          #2c2244;
+  --line-soft:     #1e1830;
+
+  --purple-900:    #2e1065;
+  --purple-700:    #5b21b6;
+  --purple-500:    #8b5cf6;
+  --purple-400:    #a78bfa;
+  --purple-300:    #c4b5fd;
+  --violet-glow:   #7c3aed;
+
+  --gold:          #d4af6a;   /* single warm accent — the "seam of light" */
+
+  --income:        #7fd9a8;
+  --expense:        #e879a0;
+
+  --text:          #f4f1fb;
+  --text-dim:      #b7aed1;
+  --text-faint:    #6f6590;
+
+  --font-display:  'Fraunces', 'Georgia', serif;
+  --font-body:     'Inter', -apple-system, sans-serif;
+  --font-mono:     'JetBrains Mono', ui-monospace, monospace;
+
+  --radius:        14px;
+  --radius-sm:     8px;
+  --shadow-glow:   0 0 0 1px rgba(139,92,246,0.08), 0 20px 60px -20px rgba(124,58,237,0.35);
+}
+
+*{ box-sizing:border-box; margin:0; padding:0; }
+
+html{ color-scheme: dark; }
+
+body{
+  background:
+    radial-gradient(1200px 600px at 15% -10%, rgba(124,58,237,0.16), transparent 60%),
+    radial-gradient(900px 500px at 100% 10%, rgba(139,92,246,0.10), transparent 55%),
+    var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  min-height: 100vh;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+a{ color: inherit; text-decoration: none; }
+button{ font-family: inherit; cursor: pointer; }
+
+::selection{ background: rgba(139,92,246,0.35); color:#fff; }
+
+/* focus visibility */
+a:focus-visible, button:focus-visible, input:focus-visible{
+  outline: 2px solid var(--purple-400);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce){
+  *{ animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+}
+
+.eyebrow{
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--purple-400);
+}
+
+.num{ font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+.hairline{
+  height:1px;
+  background: linear-gradient(90deg, transparent, var(--line), transparent);
+  border:none;
+}
+
+/* ---------------- scrollbar ---------------- */
+::-webkit-scrollbar{ width:10px; height:10px; }
+::-webkit-scrollbar-track{ background: var(--bg); }
+::-webkit-scrollbar-thumb{ background: var(--surface-3); border-radius: 8px; }
+::-webkit-scrollbar-thumb:hover{ background: var(--purple-700); }

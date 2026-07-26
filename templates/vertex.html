@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vertex — Sign In</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/vertex.css') }}">
+<style>
+  .stage{
+    min-height:100vh;
+    display:grid;
+    place-items:center;
+    padding: 32px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* ambient vault rings behind everything */
+  .rings{
+    position:absolute; inset:0;
+    display:grid; place-items:center;
+    pointer-events:none;
+    z-index:0;
+  }
+  .ring{
+    position:absolute;
+    border-radius:50%;
+    border:1px solid var(--line-soft);
+  }
+  .ring.r1{ width:520px; height:520px; }
+  .ring.r2{ width:720px; height:720px; border-color: rgba(44,34,68,0.6); }
+  .ring.r3{ width:920px; height:920px; border-color: rgba(30,24,48,0.4); }
+
+  .panel{
+    position:relative;
+    z-index:1;
+    width:100%;
+    max-width: 400px;
+  }
+
+  .mark{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-bottom: 40px;
+    justify-content:center;
+  }
+  .mark-glyph{
+    width:34px; height:34px;
+    border-radius:50%;
+    background: conic-gradient(from 200deg, var(--purple-700), var(--purple-400), var(--gold), var(--purple-700));
+    display:grid; place-items:center;
+    box-shadow: 0 0 24px rgba(139,92,246,0.5);
+  }
+  .mark-glyph::after{
+    content:"";
+    width:14px; height:14px;
+    border-radius:50%;
+    background: var(--bg);
+  }
+  .mark-word{
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+  }
+
+  .card{
+    background: linear-gradient(180deg, var(--surface) 0%, var(--surface-2) 100%);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 36px 32px 30px;
+    box-shadow: var(--shadow-glow);
+  }
+
+  .headline{
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 500;
+    line-height:1.15;
+    margin-bottom: 6px;
+  }
+  .sub{
+    color: var(--text-dim);
+    font-size: 13.5px;
+    margin-bottom: 28px;
+  }
+
+  .tabs{
+    display:flex;
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 4px;
+    margin-bottom: 26px;
+  }
+  .tab-btn{
+    flex:1;
+    border:none;
+    background:transparent;
+    color: var(--text-faint);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 9px 0;
+    border-radius: 999px;
+    transition: color .2s ease;
+  }
+  .tab-btn.active{
+    color: var(--bg);
+    background: linear-gradient(135deg, var(--purple-400), var(--purple-500));
+  }
+
+  form.pane{ display:none; flex-direction:column; gap:16px; }
+  form.pane.active{ display:flex; }
+
+  .field{ display:flex; flex-direction:column; gap:7px; }
+  .field label{
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    font-weight:600;
+  }
+  .field input{
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    color: var(--text);
+    font-size: 14.5px;
+    font-family: var(--font-body);
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  .field input::placeholder{ color: var(--text-faint); }
+  .field input:focus{
+    border-color: var(--purple-500);
+    box-shadow: 0 0 0 3px rgba(139,92,246,0.18);
+    outline:none;
+  }
+
+  .submit{
+    margin-top: 6px;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 13px 0;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: #100a1c;
+    background: linear-gradient(135deg, var(--purple-300), var(--purple-500));
+    box-shadow: 0 8px 24px -8px rgba(139,92,246,0.6);
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .submit:hover{ transform: translateY(-1px); box-shadow: 0 12px 28px -8px rgba(139,92,246,0.75); }
+  .submit:active{ transform: translateY(0); }
+
+  .msg{
+    font-size: 13px;
+    padding: 11px 14px;
+    border-radius: var(--radius-sm);
+    margin-bottom: 20px;
+    border: 1px solid;
+  }
+  .msg.error{ background: rgba(232,121,160,0.08); border-color: rgba(232,121,160,0.35); color: var(--expense); }
+  .msg.success{ background: rgba(127,217,168,0.08); border-color: rgba(127,217,168,0.35); color: var(--income); }
+
+  .foot{
+    text-align:center;
+    margin-top: 22px;
+    font-size: 12px;
+    color: var(--text-faint);
+  }
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <div class="rings" aria-hidden="true">
+    <div class="ring r3"></div>
+    <div class="ring r2"></div>
+    <div class="ring r1"></div>
+  </div>
+
+  <div class="panel">
+    <div class="mark">
+      <span class="mark-glyph" aria-hidden="true"></span>
+      <span class="mark-word">Vertex</span>
+    </div>
+
+    <div class="card">
+      {% if error %}
+        <div class="msg error">{{ error }}</div>
+      {% endif %}
+      {% if success %}
+        <div class="msg success">{{ success }}</div>
+      {% endif %}
+
+      <div class="headline">Welcome back</div>
+      <div class="sub">Track what comes in, and what leaves.</div>
+
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="login" role="tab">Sign in</button>
+        <button type="button" class="tab-btn" data-tab="register" role="tab">Create account</button>
+      </div>
+
+      <form class="pane active" id="pane-login" method="POST" action="{{ url_for('user_login') }}">
+        <div class="field">
+          <label for="login-username">Username</label>
+          <input id="login-username" name="username" type="text" placeholder="your username" required autocomplete="username">
+        </div>
+        <div class="field">
+          <label for="login-password">Password</label>
+          <input id="login-password" name="password" type="password" placeholder="••••••••" required autocomplete="current-password">
+        </div>
+        <button class="submit" type="submit">Sign in</button>
+      </form>
+
+      <form class="pane" id="pane-register" method="POST" action="{{ url_for('user_register') }}">
+        <div class="field">
+          <label for="reg-username">Username</label>
+          <input id="reg-username" name="username" type="text" placeholder="choose a username" required autocomplete="username">
+        </div>
+        <div class="field">
+          <label for="reg-password">Password</label>
+          <input id="reg-password" name="password" type="password" placeholder="choose a password" required autocomplete="new-password">
+        </div>
+        <button class="submit" type="submit">Create account</button>
+      </form>
+    </div>
+
+    <div class="foot">Every entry, accounted for.</div>
+  </div>
+</div>
+
+<script>
+  const tabs = document.querySelectorAll('.tab-btn');
+  const panes = { login: document.getElementById('pane-login'), register: document.getElementById('pane-register') };
+  tabs.forEach(btn => {
+    btn.addEventListener('click', () => {
+      tabs.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      Object.values(panes).forEach(p => p.classList.remove('active'));
+      panes[btn.dataset.tab].classList.add('active');
+    });
+  });
+</script>
+
+</body>
+</html>

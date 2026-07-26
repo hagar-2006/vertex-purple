@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vertex — Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/vertex.css') }}">
+<style>
+  .shell{ display:grid; grid-template-columns: 240px 1fr; min-height:100vh; }
+
+  /* ---------- sidebar ---------- */
+  .side{
+    background: var(--bg-2);
+    border-right: 1px solid var(--line-soft);
+    padding: 28px 20px;
+    display:flex;
+    flex-direction: column;
+  }
+  .mark{ display:flex; align-items:center; gap:10px; margin-bottom: 44px; padding-left:4px; }
+  .mark-glyph{
+    width:26px; height:26px; border-radius:50%;
+    background: conic-gradient(from 200deg, var(--purple-700), var(--purple-400), var(--gold), var(--purple-700));
+    display:grid; place-items:center;
+    box-shadow: 0 0 16px rgba(139,92,246,0.45);
+  }
+  .mark-glyph::after{ content:""; width:10px; height:10px; border-radius:50%; background: var(--bg); }
+  .mark-word{ font-family: var(--font-display); font-size:18px; font-weight:500; }
+
+  .nav{ display:flex; flex-direction:column; gap:2px; }
+  .nav a{
+    display:flex; align-items:center; gap:10px;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    color: var(--text-dim);
+    font-size: 13.5px;
+    font-weight: 500;
+    transition: background .15s ease, color .15s ease;
+  }
+  .nav a:hover{ background: var(--surface); color: var(--text); }
+  .nav a.current{ background: var(--surface-2); color: var(--purple-300); }
+  .nav-dot{ width:6px; height:6px; border-radius:50%; background: currentColor; opacity:.6; }
+
+  .side-foot{ margin-top:auto; padding-top: 24px; border-top: 1px solid var(--line-soft); }
+  .who{ font-size: 12px; color: var(--text-faint); margin-bottom: 10px; }
+  .who b{ color: var(--text-dim); font-weight:600; }
+  .logout{ font-size: 12.5px; color: var(--text-faint); display:inline-flex; align-items:center; gap:6px; }
+  .logout:hover{ color: var(--expense); }
+
+  /* ---------- main ---------- */
+  .main{ padding: 36px 44px 60px; }
+  .top{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom: 30px; flex-wrap:wrap; gap:12px; }
+  .top h1{ font-family: var(--font-display); font-size: 26px; font-weight:500; }
+  .top .date{ font-family: var(--font-mono); font-size:11.5px; color: var(--text-faint); letter-spacing:.05em; }
+
+  /* balance monolith */
+  .monolith{
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    background:
+      radial-gradient(500px 240px at 85% -20%, rgba(139,92,246,0.35), transparent 60%),
+      linear-gradient(160deg, var(--surface-2), var(--surface) 70%);
+    padding: 30px 34px;
+    margin-bottom: 22px;
+    box-shadow: var(--shadow-glow);
+  }
+  .monolith .eyebrow{ margin-bottom: 10px; }
+  .monolith .figure{
+    font-family: var(--font-display);
+    font-size: clamp(38px, 5vw, 56px);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+  .monolith .figure .cents{ font-size: 0.5em; color: var(--text-dim); }
+
+  .stat-row{ display:grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 32px; }
+  .stat{
+    border: 1px solid var(--line);
+    background: var(--surface);
+    border-radius: var(--radius-sm);
+    padding: 18px 20px;
+  }
+  .stat .eyebrow{ margin-bottom:8px; }
+  .stat .val{ font-family: var(--font-mono); font-size: 22px; font-weight:500; }
+  .stat.income .val{ color: var(--income); }
+  .stat.expense .val{ color: var(--expense); }
+
+  /* two column: forms + ledgers */
+  .grid{ display:grid; grid-template-columns: 300px 1fr; gap: 22px; align-items:start; }
+
+  .add-card{
+    border:1px solid var(--line);
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 22px;
+    margin-bottom: 18px;
+  }
+  .add-card h3{ font-family: var(--font-display); font-size:16px; font-weight:500; margin-bottom:14px; }
+  .add-card.income h3{ color: var(--income); }
+  .add-card.expense h3{ color: var(--expense); }
+  .field{ display:flex; flex-direction:column; gap:6px; margin-bottom:12px; }
+  .field label{ font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color: var(--text-faint); font-weight:600; }
+  .field input{
+    background: var(--bg-2); border:1px solid var(--line); color:var(--text);
+    font-family: var(--font-body); font-size:13.5px; padding:10px 12px; border-radius: var(--radius-sm);
+  }
+  .field input:focus{ outline:none; border-color: var(--purple-500); box-shadow: 0 0 0 3px rgba(139,92,246,0.16); }
+  .add-btn{
+    width:100%; border:none; border-radius: var(--radius-sm); padding: 10px 0;
+    font-size:13px; font-weight:700; color:#100a1c; margin-top:4px;
+  }
+  .add-card.income .add-btn{ background: linear-gradient(135deg,#a7f3d0, var(--income)); }
+  .add-card.expense .add-btn{ background: linear-gradient(135deg,#fbcfe8, var(--expense)); }
+
+  .ledger{
+    border:1px solid var(--line);
+    background: var(--surface);
+    border-radius: var(--radius);
+    overflow:hidden;
+    margin-bottom:20px;
+  }
+  .ledger-head{
+    display:flex; justify-content:space-between; align-items:center;
+    padding: 16px 20px; border-bottom: 1px solid var(--line-soft);
+  }
+  .ledger-head h3{ font-family: var(--font-display); font-size:16px; font-weight:500; }
+  .ledger-head .count{ font-family: var(--font-mono); font-size:11px; color: var(--text-faint); }
+
+  table{ width:100%; border-collapse:collapse; }
+  th{
+    text-align:left; font-size:10.5px; letter-spacing:.08em; text-transform:uppercase;
+    color: var(--text-faint); font-weight:600; padding: 10px 20px; border-bottom:1px solid var(--line-soft);
+  }
+  td{ padding: 11px 20px; font-size:13.5px; border-bottom:1px solid var(--line-soft); color: var(--text-dim); }
+  tr:last-child td{ border-bottom:none; }
+  td.amount{ font-family: var(--font-mono); font-weight:500; }
+  .ledger.income td.amount{ color: var(--income); }
+  .ledger.expense td.amount{ color: var(--expense); }
+  .tag{
+    display:inline-block; font-size:11px; padding:3px 9px; border-radius:999px;
+    background: var(--surface-3); color: var(--purple-300); text-transform:capitalize;
+  }
+  .empty{ padding: 30px 20px; text-align:center; color: var(--text-faint); font-size:13px; }
+
+  /* ---------- search bar ---------- */
+  .search-bar{ display:flex; gap:10px; margin-bottom:18px; }
+  .search-bar input{
+    flex:1;
+    background: var(--bg-2); border:1px solid var(--line); color:var(--text);
+    font-family: var(--font-body); font-size:13.5px; padding:10px 14px; border-radius: var(--radius-sm);
+  }
+  .search-bar input:focus{ outline:none; border-color: var(--purple-500); box-shadow: 0 0 0 3px rgba(139,92,246,0.16); }
+  .search-bar button{
+    border:1px solid var(--purple-500); background: var(--surface-2); color: var(--purple-300);
+    font-size:13px; font-weight:600; padding: 0 18px; border-radius: var(--radius-sm);
+  }
+  .search-bar button:hover{ background: var(--surface-3); }
+  .search-bar .clear{
+    display:flex; align-items:center; font-size:12.5px; color: var(--text-faint); padding: 0 6px;
+  }
+  .search-bar .clear:hover{ color: var(--text); }
+
+  /* ---------- remove button ---------- */
+  td.actions{ text-align:right; }
+  .remove-form{ display:inline; }
+  .remove-btn{
+    border:1px solid var(--line); background: transparent; color: var(--text-faint);
+    font-size:11.5px; font-weight:600; padding:5px 10px; border-radius: var(--radius-sm);
+    transition: background .15s ease, color .15s ease, border-color .15s ease;
+  }
+  .remove-btn:hover{ background: rgba(232,121,160,0.12); color: var(--expense); border-color: var(--expense); }
+  td.id-col{ font-family: var(--font-mono); color: var(--text-faint); font-size:12px; }
+
+  @media (max-width: 900px){
+    .shell{ grid-template-columns: 1fr; }
+    .side{ display:none; }
+    .grid{ grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <aside class="side">
+    <div class="mark">
+      <span class="mark-glyph" aria-hidden="true"></span>
+      <span class="mark-word">Vertex</span>
+    </div>
+    <nav class="nav">
+      <a href="{{ url_for('dashboard') }}" class="current"><span class="nav-dot"></span> Dashboard</a>
+      <a href="{{ url_for('report_view') }}"><span class="nav-dot"></span> Report</a>
+    </nav>
+    <div class="side-foot">
+      <div class="who">Signed in as <b>{{ username }}</b></div>
+      <a class="logout" href="{{ url_for('user_logout') }}">← Sign out</a>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="top">
+      <h1>Overview</h1>
+      <div class="date" id="today"></div>
+    </div>
+
+    <div class="monolith">
+      <div class="eyebrow">Current balance</div>
+      <div class="figure num">${{ "%.2f"|format(balance) }}</div>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat income">
+        <div class="eyebrow">Total income</div>
+        <div class="val">${{ "%.2f"|format(total_income) }}</div>
+      </div>
+      <div class="stat expense">
+        <div class="eyebrow">Total expense</div>
+        <div class="val">${{ "%.2f"|format(total_expense) }}</div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="forms">
+        <div class="add-card income">
+          <h3>Add income</h3>
+          <form method="POST" action="{{ url_for('add_income_route') }}">
+            <div class="field"><label>Amount</label><input type="number" step="0.01" min="0.01" name="amount" placeholder="0.00" required></div>
+            <div class="field"><label>Category</label><input type="text" name="category" placeholder="salary, freelance…" required></div>
+            <div class="field"><label>Note</label><input type="text" name="note" placeholder="optional"></div>
+            <button class="add-btn" type="submit">Record income</button>
+          </form>
+        </div>
+        <div class="add-card expense">
+          <h3>Add expense</h3>
+          <form method="POST" action="{{ url_for('add_expense_route') }}">
+            <div class="field"><label>Amount</label><input type="number" step="0.01" min="0.01" name="amount" placeholder="0.00" required></div>
+            <div class="field"><label>Category</label><input type="text" name="category" placeholder="food, rent…" required></div>
+            <div class="field"><label>Note</label><input type="text" name="note" placeholder="optional"></div>
+            <button class="add-btn" type="submit">Record expense</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="ledgers">
+        <form class="search-bar" method="GET" action="{{ url_for('dashboard') }}">
+          <input type="text" name="q" placeholder="Search by category, date, or note…" value="{{ query or '' }}">
+          <button type="submit">Search</button>
+          {% if query %}<a class="clear" href="{{ url_for('dashboard') }}">Clear</a>{% endif %}
+        </form>
+
+        <div class="ledger income">
+          <div class="ledger-head">
+            <h3>Income</h3>
+            <span class="count">{{ incomes|length }} entries</span>
+          </div>
+          {% if incomes %}
+          <table>
+            <thead><tr><th>ID</th><th>Date</th><th>Category</th><th>Note</th><th>Amount</th><th></th></tr></thead>
+            <tbody>
+              {% for item in incomes %}
+              <tr>
+                <td class="id-col">#{{ item.id }}</td>
+                <td class="num">{{ item.date }}</td>
+                <td><span class="tag">{{ item.category }}</span></td>
+                <td>{{ item.note or "—" }}</td>
+                <td class="amount">${{ "%.2f"|format(item.amount) }}</td>
+                <td class="actions">
+                  <form class="remove-form" method="POST" action="{{ url_for('remove_transaction_route', trans_type='income', transaction_id=item.id) }}" onsubmit="return confirm('Remove this income entry?');">
+                    <input type="hidden" name="q" value="{{ query or '' }}">
+                    <button class="remove-btn" type="submit">Remove</button>
+                  </form>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          {% elif query %}
+          <div class="empty">No income entries match "{{ query }}".</div>
+          {% else %}
+          <div class="empty">No income recorded yet. Add your first entry on the left.</div>
+          {% endif %}
+        </div>
+
+        <div class="ledger expense">
+          <div class="ledger-head">
+            <h3>Expense</h3>
+            <span class="count">{{ expenses|length }} entries</span>
+          </div>
+          {% if expenses %}
+          <table>
+            <thead><tr><th>ID</th><th>Date</th><th>Category</th><th>Note</th><th>Amount</th><th></th></tr></thead>
+            <tbody>
+              {% for item in expenses %}
+              <tr>
+                <td class="id-col">#{{ item.id }}</td>
+                <td class="num">{{ item.date }}</td>
+                <td><span class="tag">{{ item.category }}</span></td>
+                <td>{{ item.note or "—" }}</td>
+                <td class="amount">${{ "%.2f"|format(item.amount) }}</td>
+                <td class="actions">
+                  <form class="remove-form" method="POST" action="{{ url_for('remove_transaction_route', trans_type='expense', transaction_id=item.id) }}" onsubmit="return confirm('Remove this expense entry?');">
+                    <input type="hidden" name="q" value="{{ query or '' }}">
+                    <button class="remove-btn" type="submit">Remove</button>
+                  </form>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          {% elif query %}
+          <div class="empty">No expense entries match "{{ query }}".</div>
+          {% else %}
+          <div class="empty">No expenses recorded yet. Add your first entry on the left.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+  document.getElementById('today').textContent = new Date().toLocaleDateString(undefined, { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+</script>
+
+</body>
+</html>

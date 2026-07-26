@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vertex — Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/vertex.css') }}">
+<style>
+  .shell{ display:grid; grid-template-columns: 240px 1fr; min-height:100vh; }
+  .side{
+    background: var(--bg-2); border-right: 1px solid var(--line-soft);
+    padding: 28px 20px; display:flex; flex-direction: column;
+  }
+  .mark{ display:flex; align-items:center; gap:10px; margin-bottom: 44px; padding-left:4px; }
+  .mark-glyph{
+    width:26px; height:26px; border-radius:50%;
+    background: conic-gradient(from 200deg, var(--purple-700), var(--purple-400), var(--gold), var(--purple-700));
+    display:grid; place-items:center; box-shadow: 0 0 16px rgba(139,92,246,0.45);
+  }
+  .mark-glyph::after{ content:""; width:10px; height:10px; border-radius:50%; background: var(--bg); }
+  .mark-word{ font-family: var(--font-display); font-size:18px; font-weight:500; }
+  .nav{ display:flex; flex-direction:column; gap:2px; }
+  .nav a{ display:flex; align-items:center; gap:10px; padding: 10px 12px; border-radius: var(--radius-sm);
+    color: var(--text-dim); font-size: 13.5px; font-weight: 500; transition: background .15s ease, color .15s ease; }
+  .nav a:hover{ background: var(--surface); color: var(--text); }
+  .nav a.current{ background: var(--surface-2); color: var(--purple-300); }
+  .nav-dot{ width:6px; height:6px; border-radius:50%; background: currentColor; opacity:.6; }
+  .side-foot{ margin-top:auto; padding-top: 24px; border-top: 1px solid var(--line-soft); }
+  .who{ font-size: 12px; color: var(--text-faint); margin-bottom: 10px; }
+  .who b{ color: var(--text-dim); font-weight:600; }
+  .logout{ font-size: 12.5px; color: var(--text-faint); }
+  .logout:hover{ color: var(--expense); }
+
+  .main{ padding: 36px 44px 60px; }
+  .top{ margin-bottom: 30px; }
+  .top .eyebrow{ margin-bottom:6px; }
+  .top h1{ font-family: var(--font-display); font-size: 26px; font-weight:500; }
+
+  .summary{
+    display:grid; grid-template-columns: repeat(3,1fr); gap:16px; margin-bottom: 30px;
+  }
+  .sum-card{
+    border:1px solid var(--line); background: var(--surface); border-radius: var(--radius-sm); padding: 18px 20px;
+  }
+  .sum-card .val{ font-family: var(--font-mono); font-size: 21px; font-weight:500; margin-top:6px; }
+  .sum-card.balance .val{ color: var(--purple-300); }
+  .sum-card.income .val{ color: var(--income); }
+  .sum-card.expense .val{ color: var(--expense); }
+  .sum-card .sub{ font-size:11px; color: var(--text-faint); margin-top:4px; }
+
+  .two-col{ display:grid; grid-template-columns: 1.3fr 1fr; gap:22px; align-items:start; }
+
+  .panel{
+    border:1px solid var(--line); background: var(--surface); border-radius: var(--radius); overflow:hidden; margin-bottom:20px;
+  }
+  .panel-head{ padding:16px 20px; border-bottom:1px solid var(--line-soft); }
+  .panel-head h3{ font-family: var(--font-display); font-size:16px; font-weight:500; }
+
+  .cat-row{
+    display:flex; align-items:center; gap:14px; padding: 13px 20px; border-bottom:1px solid var(--line-soft);
+  }
+  .cat-row:last-child{ border-bottom:none; }
+  .cat-name{ width:120px; font-size:13px; color:var(--text-dim); text-transform:capitalize; flex-shrink:0; }
+  .cat-bar-track{ flex:1; height:8px; background: var(--bg-2); border-radius:999px; overflow:hidden; }
+  .cat-bar-fill{ height:100%; background: linear-gradient(90deg, var(--purple-700), var(--purple-400)); border-radius:999px; }
+  .cat-amount{ font-family: var(--font-mono); font-size:13px; color: var(--expense); width:90px; text-align:right; flex-shrink:0; }
+
+  .extreme-card{
+    padding: 20px;
+  }
+  .extreme-card + .extreme-card{ border-top:1px solid var(--line-soft); }
+  .extreme-label{ font-size:11px; text-transform:uppercase; letter-spacing:.08em; color: var(--text-faint); margin-bottom:8px; font-weight:600; }
+  .extreme-amount{ font-family: var(--font-mono); font-size: 24px; font-weight:500; color: var(--expense); margin-bottom:4px; }
+  .extreme-meta{ font-size:12.5px; color: var(--text-dim); }
+  .extreme-card.high .extreme-label{ color: var(--purple-300); }
+
+  .empty{ padding: 30px 20px; text-align:center; color: var(--text-faint); font-size:13px; }
+
+  @media (max-width: 900px){
+    .shell{ grid-template-columns: 1fr; }
+    .side{ display:none; }
+    .two-col{ grid-template-columns: 1fr; }
+    .summary{ grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <aside class="side">
+    <div class="mark">
+      <span class="mark-glyph" aria-hidden="true"></span>
+      <span class="mark-word">Vertex</span>
+    </div>
+    <nav class="nav">
+      <a href="{{ url_for('dashboard') }}"><span class="nav-dot"></span> Dashboard</a>
+      <a href="{{ url_for('report_view') }}" class="current"><span class="nav-dot"></span> Report</a>
+    </nav>
+    <div class="side-foot">
+      <div class="who">Signed in as <b>{{ username }}</b></div>
+      <a class="logout" href="{{ url_for('user_logout') }}">← Sign out</a>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="top">
+      <div class="eyebrow">Financial report</div>
+      <h1>Where it went</h1>
+    </div>
+
+    <div class="summary">
+      <div class="sum-card balance">
+        <div class="eyebrow">Balance</div>
+        <div class="val num">${{ "%.2f"|format(balance) }}</div>
+        <div class="sub">Income minus expense</div>
+      </div>
+      <div class="sum-card income">
+        <div class="eyebrow">Total income</div>
+        <div class="val num">${{ "%.2f"|format(total_income) }}</div>
+        <div class="sub">{{ income_count }} entries</div>
+      </div>
+      <div class="sum-card expense">
+        <div class="eyebrow">Total expense</div>
+        <div class="val num">${{ "%.2f"|format(total_expense) }}</div>
+        <div class="sub">{{ expense_count }} entries</div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="panel">
+        <div class="panel-head"><h3>Expense by category</h3></div>
+        {% if category_totals %}
+          {% set max_cat = category_totals.values()|max %}
+          {% for cat, total in category_totals.items() %}
+          <div class="cat-row">
+            <div class="cat-name">{{ cat }}</div>
+            <div class="cat-bar-track">
+              <div class="cat-bar-fill" style="width: {{ (total / max_cat * 100)|round(1) }}%"></div>
+            </div>
+            <div class="cat-amount num">${{ "%.2f"|format(total) }}</div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="empty">No expenses recorded yet.</div>
+        {% endif %}
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h3>Extremes</h3></div>
+        {% if highest_expense %}
+        <div class="extreme-card high">
+          <div class="extreme-label">Highest expense</div>
+          <div class="extreme-amount num">${{ "%.2f"|format(highest_expense.amount) }}</div>
+          <div class="extreme-meta">{{ highest_expense.category }}{% if highest_expense.note %} · {{ highest_expense.note }}{% endif %}</div>
+        </div>
+        <div class="extreme-card">
+          <div class="extreme-label">Lowest expense</div>
+          <div class="extreme-amount num">${{ "%.2f"|format(lowest_expense.amount) }}</div>
+          <div class="extreme-meta">{{ lowest_expense.category }}{% if lowest_expense.note %} · {{ lowest_expense.note }}{% endif %}</div>
+        </div>
+        {% else %}
+        <div class="empty">No expenses recorded yet.</div>
+        {% endif %}
+      </div>
+    </div>
+  </main>
+</div>
+
+</body>
+</html>
